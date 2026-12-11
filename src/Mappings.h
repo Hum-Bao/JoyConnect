@@ -47,5 +47,8 @@ class Mappings {
         const static int RIGHTY_DEADZONE = 8000;
 
     private:
+        static PlayerState MapVertical(const JoyConState* left, const JoyConState* right);
+        static PlayerState MapHorizontal(const JoyConState* left, const JoyConState* right);
+        static Sint16 InvertAxis(Sint16 axis_val);
 };
 #endif

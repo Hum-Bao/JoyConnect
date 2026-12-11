@@ -4,6 +4,7 @@
 #include "JoyCon.h"
 #include "SDL3/SDL_gamepad.h"
 #include "SDL3/SDL_joystick.h"
+#include "SDL3/SDL_sensor.h"
 
 bool JoyConManager::CreateJoyCon(SDL_JoystickID instance_id) {
 
@@ -54,7 +55,29 @@ void JoyConManager::UpdateJoyConAxisState(SDL_JoystickID instance_id,
     it->second.UpdateAxisState(event);
 }
 
-SDL_Gamepad* JoyConManager::GetJoyConSDL_Gamepad(const SDL_JoystickID& instance_id) {
+void JoyConManager::UpdateJoyConGyroState(SDL_JoystickID instance_id,
+                                          const SDL_GamepadSensorEvent& event) {
+    const auto it = joycon_map.find(instance_id);
+    if (it == joycon_map.end()) {
+        std::cout << "Can't update Joy-Con as it cannot be "
+                     "found\n";
+        return;
+    }
+    it->second.UpdateGyroState(event);
+}
+
+void JoyConManager::UpdateJoyConAccelState(SDL_JoystickID instance_id,
+                                           const SDL_GamepadSensorEvent& event) {
+    const auto it = joycon_map.find(instance_id);
+    if (it == joycon_map.end()) {
+        std::cout << "Can't update Joy-Con as it cannot be "
+                     "found\n";
+        return;
+    }
+    it->second.UpdateAccelState(event);
+}
+
+SDL_Gamepad* JoyConManager::GetJoyConSDL_Gamepad(SDL_JoystickID instance_id) {
     const auto it = joycon_map.find(instance_id);
     if (it == joycon_map.end()) {
         return nullptr;
@@ -72,4 +95,49 @@ const JoyConState* JoyConManager::GetJoyConState(std::optional<SDL_JoystickID> i
         return nullptr;
     }
     return &it->second.GetState();
+}
+
+bool JoyConManager::EnableJoyConMotion(SDL_JoystickID instance_id) {
+    SDL_Gamepad* gamepad_id = GetJoyConSDL_Gamepad(instance_id);
+    if (!SDL_GamepadHasSensor(gamepad_id, SDL_SENSOR_GYRO)) {
+        std::cerr << "JoyCon reports no gyro sensor\n";
+        return false;
+    }
+    if (!SDL_SetGamepadSensorEnabled(gamepad_id, SDL_SENSOR_GYRO, true)) {
+        std::cerr << "Error enabling gyro sensor\n";
+        return false;
+    }
+
+    if (!SDL_GamepadHasSensor(gamepad_id, SDL_SENSOR_ACCEL)) {
+        std::cerr << "JoyCon reports no accel sensor\n";
+        return false;
+    }
+    if (!SDL_SetGamepadSensorEnabled(gamepad_id, SDL_SENSOR_ACCEL, true)) {
+        std::cerr << "Error enabling accel sensor\n";
+        return false;
+    }
+
+    return true;
+}
+
+bool JoyConManager::DisableJoyConMotion(SDL_JoystickID instance_id) {
+    SDL_Gamepad* gamepad_id = GetJoyConSDL_Gamepad(instance_id);
+    if (!SDL_GamepadHasSensor(gamepad_id, SDL_SENSOR_GYRO)) {
+        std::cerr << "JoyCon reports no gyro sensor\n";
+        return false;
+    }
+    if (!SDL_SetGamepadSensorEnabled(gamepad_id, SDL_SENSOR_GYRO, false)) {
+        std::cerr << "Error disabling gyro sensor\n";
+        return false;
+    }
+
+    if (!SDL_GamepadHasSensor(gamepad_id, SDL_SENSOR_ACCEL)) {
+        std::cerr << "JoyCon reports no accel sensor\n";
+        return false;
+    }
+    if (!SDL_SetGamepadSensorEnabled(gamepad_id, SDL_SENSOR_ACCEL, false)) {
+        std::cerr << "Error disabling accel sensor\n";
+        return false;
+    }
+    return true;
 }

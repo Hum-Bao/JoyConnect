@@ -16,12 +16,32 @@ void JoyConState::UpdateAxis(const SDL_GamepadAxisEvent& event) {
     axis_[event.axis] = event.value;
 }
 
+void JoyConState::UpdateGyro(const SDL_GamepadSensorEvent& event) {
+    for (int count = 0; count < 3; ++count) {
+        gyro_[count] = event.data[count];
+    }
+}
+
+void JoyConState::UpdateAccel(const SDL_GamepadSensorEvent& event) {
+    for (int count = 0; count < 3; ++count) {
+        accel_[count] = event.data[count];
+    }
+}
+
 const std::array<bool, JoyConState::BUTTON_COUNT>& JoyConState::GetButtonState() const {
     return buttons_;
 }
 
 const std::array<Sint16, SDL_GAMEPAD_AXIS_COUNT>& JoyConState::GetAxisState() const {
     return axis_;
+}
+
+[[nodiscard]] const std::array<float, 3>& JoyConState::GetGyroState() const {
+    return gyro_;
+}
+
+[[nodiscard]] const std::array<float, 3>& JoyConState::GetAccelState() const {
+    return accel_;
 }
 
 std::string test_func(SDL_GamepadButton button) {

@@ -6,6 +6,22 @@ DualShock4Controller::DualShock4Controller(std::string type,
                                            std::unique_ptr<viiper::ViiperDevice> stream)
     : VirtualController(std::move(type), std::move(stream)) {}
 
+Sint8 DualShock4Controller::ScaleInt16ToInt8(Sint16 val) {
+    const auto shifted = static_cast<std::int32_t>(val) + 32768;
+    return static_cast<Sint8>((shifted / 256) - 128);
+}
+
+std::int16_t DualShock4Controller::EncodeGyro(float radians_per_sec) {
+    constexpr double counts_per_rad_per_sec = 16.0 * 180.0 / std::numbers::pi;
+    const double counts = radians_per_sec * counts_per_rad_per_sec;
+    return static_cast<std::int16_t>(std::lround(std::clamp(counts, -32768.0, 32767.0)));
+}
+
+std::int16_t DualShock4Controller::EncodeAccel(float meters_per_sec_squared) {
+    const double counts = meters_per_sec_squared * 835.07;
+    return static_cast<std::int16_t>(std::lround(std::clamp(counts, -32768.0, 32767.0)));
+}
+
 void DualShock4Controller::Send(const PlayerState& state) const {
     viiper::dualshock4::Input input{};
 
@@ -15,6 +31,8 @@ void DualShock4Controller::Send(const PlayerState& state) const {
     BumperState bumpers = state.GetBumperState();
     UtilityState utility = state.GetUtilityState();
     AxisState axis = state.GetAxisState();
+    GyroState gyro = state.GetGyroState();
+    AccelState accel = state.GetAccelState();
 
     if (face_buttons.south) {
         input.buttons |= viiper::dualshock4::ButtonCross;
@@ -92,6 +110,14 @@ void DualShock4Controller::Send(const PlayerState& state) const {
 
     input.triggerl2 = axis.left_trigger;
     input.triggerr2 = axis.right_trigger;
+
+    input.gyrox = EncodeGyro(gyro.gyrox);
+    input.gyroy = EncodeGyro(gyro.gyroy);
+    input.gyroz = EncodeGyro(gyro.gyroz);
+
+    input.accelx = EncodeAccel(accel.accelx);
+    input.accely = EncodeAccel(accel.accely);
+    input.accelz = EncodeAccel(accel.accelz);
 
     stream_->send(input);
 }

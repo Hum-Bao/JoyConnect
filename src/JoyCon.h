@@ -4,6 +4,7 @@
 #include <SDL3/SDL_gamepad.h>
 #include <memory>
 #include "JoyConState.h"
+#include "SDL3/SDL_events.h"
 
 class JoyCon {
 
@@ -16,6 +17,8 @@ class JoyCon {
 
         void UpdateButtonState(const SDL_GamepadButtonEvent& event);
         void UpdateAxisState(const SDL_GamepadAxisEvent& event);
+        void UpdateGyroState(const SDL_GamepadSensorEvent& event);
+        void UpdateAccelState(const SDL_GamepadSensorEvent& event);
 
         [[nodiscard]] const JoyConState& GetState() const;
 

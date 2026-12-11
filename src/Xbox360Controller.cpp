@@ -7,6 +7,10 @@
 Xbox360Controller::Xbox360Controller(std::string type, std::unique_ptr<viiper::ViiperDevice> stream)
     : VirtualController(std::move(type), std::move(stream)) {}
 
+Sint16 Xbox360Controller::InvertAxis(Sint16 axis_val) {
+    return (axis_val == SDL_MIN_SINT16 ? SDL_MAX_SINT16 : static_cast<Sint16>(-axis_val));
+}
+
 void Xbox360Controller::Send(const PlayerState& state) const {
     viiper::xbox360::Input input{};
 
@@ -86,9 +90,10 @@ void Xbox360Controller::Send(const PlayerState& state) const {
     }
 
     input.lx = axis.leftx;
-    input.ly = -axis.lefty;
+    input.ly = InvertAxis(axis.lefty);
+
     input.rx = axis.rightx;
-    input.ry = -axis.righty;
+    input.ry = InvertAxis(axis.righty);
 
     input.lt = axis.left_trigger;
     input.rt = axis.right_trigger;

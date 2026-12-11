@@ -91,6 +91,37 @@ void CommandListener::Listen(Uint32 command_event) {
             PushCommand(command_event, command);
             continue;
         }
+        if (command_type == "rotate") {
+            if (split_command.size() < 2) {
+                std::cerr << "Invalid amount of arguments: " << split_command.size()
+                          << ". Expected: " << 2 << "\n";
+                continue;
+            }
+            int player_1 = 0;
+            if (split_command[1] == "all") {
+                player_1 = SessionManager::MAX_PLAYERS + 1;
+            } else {
+                auto [ptr, ec] =
+                    std::from_chars(split_command[1].data(),
+                                    split_command[1].data() + split_command[1].size(), player_1);
+                if (ec == std::errc() && ptr == split_command[1].data() + split_command[1].size()) {
+                    std::cout << "Parsed: " << player_1 << '\n';
+                } else if (ec == std::errc::invalid_argument) {
+                    std::cout << "Not a valid number.\n";
+                } else if (ec == std::errc::result_out_of_range) {
+                    std::cout << "Number out of range for int.\n";
+                } else {
+                    std::cout << "Trailing characters found.\n";
+                }
+            }
+
+            CommandListener::Command command{
+                .type = CommandListener::CommandType::Rotate,
+                .first_player = player_1,
+            };
+            PushCommand(command_event, command);
+            continue;
+        }
         if (command_type == "q" || command_type == "quit") {
             SDL_Event event{};
             event.type = SDL_EVENT_QUIT;
@@ -142,11 +173,24 @@ void CommandListener::HandleCommand(const Command& command) {
             break;
         }
         case CommandType::Join: {
+            if (!SessionManager::JoinControllers(command.first_player, command.second_player)) {
+                std::cerr << "Error joining players\n";
+            }
+
             // Join command
             break;
         }
         case CommandType::Split: {
+            if (!SessionManager::SplitController(command.first_player)) {
+                std::cerr << "Error splitting controllers\n";
+            }
             // Split command
+            break;
+        }
+        case CommandType::Rotate: {
+            if (!SessionManager::RotateController(command.first_player)) {
+                std::cerr << "Error rotating controller\n";
+            }
             break;
         }
         case CommandType::Quit: {

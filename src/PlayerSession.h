@@ -1,19 +1,18 @@
 #ifndef PLAYERSESSION_H
 #define PLAYERSESSION_H
 
-#include "JoyCon.h"
-#include "SDL3/SDL_joystick.h"
-
 #include <cstdint>
 #include <memory>
 #include <optional>
 #include <utility>
+#include "SDL3/SDL_joystick.h"
 #include "VirtualController.h"
 
 enum class Orientation : std::uint8_t { JOYCON_HORIZONTAL, JOYCON_VERTICAL, JOYCON_DUAL };
 
 class PlayerSession {
     public:
+        // ~PlayerSession() = default;
         PlayerSession(std::optional<SDL_JoystickID> left, std::optional<SDL_JoystickID> right,
                       Orientation orientation, std::unique_ptr<VirtualController> output_controller,
                       int player_num);
@@ -25,7 +24,19 @@ class PlayerSession {
 
         [[nodiscard]] int GetPlayerNum() const;
 
+        [[nodiscard]] std::optional<SDL_JoystickID> GetMotionSource() const;
+
+        [[nodiscard]] bool EnableGyro() const;
+        [[nodiscard]] bool DisableGyro() const;
+
         [[nodiscard]] const std::unique_ptr<VirtualController>& GetOutputController() const;
+
+        [[nodiscard]] Orientation GetOrientation() const;
+        void RotateOrientation();
+        void SetOrientation(Orientation orientation);
+
+        void SetLeftJoystickID(std::optional<SDL_JoystickID> instance_id);
+        void SetRightJoystickID(std::optional<SDL_JoystickID> instance_id);
 
     private:
         std::optional<SDL_JoystickID> left_;

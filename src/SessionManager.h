@@ -19,10 +19,15 @@ class SessionManager {
         static const std::array<std::optional<PlayerSession>, SessionManager::MAX_PLAYERS>&
         GetPlayers();
 
-        bool JoinControllers();
+        static bool JoinControllers(int first_player, int second_player);
+        static bool SplitController(int first_player);
+        static bool RotateController(int first_player);
 
     private:
         inline static std::array<std::optional<PlayerSession>, SessionManager::MAX_PLAYERS>
             player_arr_{};
+        static bool RotateHelper(int first_index, int last_index);
+        // Implement later
+        static bool RefreshSensors(SDL_JoystickID instance_id);
 };
 #endif

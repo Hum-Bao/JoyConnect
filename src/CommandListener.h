@@ -6,7 +6,7 @@
 
 class CommandListener {
     public:
-        enum class CommandType : std::uint8_t { List, Join, Split, Quit };
+        enum class CommandType : std::uint8_t { List, Join, Split, Rotate, Quit };
 
         struct Command {
                 CommandType type{};

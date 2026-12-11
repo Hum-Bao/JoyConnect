@@ -2,13 +2,16 @@
 
 PlayerState::PlayerState(const FaceButtonState& face_buttons, const DPadState& dpad,
                          const BumperState& bumpers, const StickButtonState& stick_buttons,
-                         const UtilityState& utility, const AxisState& axis)
+                         const UtilityState& utility, const AxisState& axis, const GyroState& gyro,
+                         const AccelState& accel)
     : face_buttons_(face_buttons),
       dpad_(dpad),
       bumpers_(bumpers),
       stick_buttons_(stick_buttons),
       utility_(utility),
-      axis_(axis) {}
+      axis_(axis),
+      gyro_(gyro),
+      accel_(accel) {}
 
 void PlayerState::SetFaceButtons(const FaceButtonState& state) {
     face_buttons_ = state;
@@ -28,6 +31,14 @@ void PlayerState::SetStickButtonState(const StickButtonState& state) {
 
 void PlayerState::SetUtilityState(const UtilityState& state) {
     utility_ = state;
+}
+
+void PlayerState::SetGyroState(const GyroState& state) {
+    gyro_ = state;
+}
+
+void PlayerState::SetAccelState(const AccelState& state) {
+    accel_ = state;
 }
 
 [[nodiscard]] FaceButtonState PlayerState::GetFaceButtonState() const {
@@ -52,4 +63,12 @@ void PlayerState::SetUtilityState(const UtilityState& state) {
 
 [[nodiscard]] AxisState PlayerState::GetAxisState() const {
     return axis_;
+}
+
+[[nodiscard]] GyroState PlayerState::GetGyroState() const {
+    return gyro_;
+}
+
+[[nodiscard]] AccelState PlayerState::GetAccelState() const {
+    return accel_;
 }

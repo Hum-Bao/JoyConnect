@@ -12,6 +12,7 @@
 #include "SDL3/SDL_hints.h"
 #include "SDL3/SDL_joystick.h"
 #include "SDL3/SDL_log.h"
+#include "SDL3/SDL_sensor.h"
 #include "SDL3/SDL_stdinc.h"
 #include "SessionManager.h"
 #include "ViiperConnection.h"
@@ -59,7 +60,7 @@ int main(int /*unused*/, char** /*unused*/) {
             continue;
         }
 
-        switch (event.type) {
+        switch (static_cast<SDL_EventType>(event.type)) {
             case SDL_EVENT_QUIT: {
                 // Close everything nicely later
                 return 0;
@@ -85,11 +86,13 @@ int main(int /*unused*/, char** /*unused*/) {
 
                 if (type == SDL_GAMEPAD_TYPE_NINTENDO_SWITCH_JOYCON_RIGHT) {
                     right = event.gdevice.which;
+                    std::cout << "Added joy con as right\n";
                 } else if (type == SDL_GAMEPAD_TYPE_NINTENDO_SWITCH_JOYCON_LEFT) {
                     left = event.gdevice.which;
+                    std::cout << "Added joy con as left\n";
                 }
 
-                SessionManager::AddPlayer(left, right, Orientation::JOYCON_VERTICAL, "xbox360");
+                SessionManager::AddPlayer(left, right, Orientation::JOYCON_VERTICAL, "dualshock4");
 
                 break;
             }
@@ -140,10 +143,39 @@ int main(int /*unused*/, char** /*unused*/) {
                     std::cout << "\n";
                     */
                 }
+                break;
             }
-        }
 
-        /*
+            case SDL_EVENT_GAMEPAD_SENSOR_UPDATE: {
+                const auto& sensor = event.gsensor;
+
+                for (const auto& session : SessionManager::GetPlayers()) {
+                    if (!session || session->GetMotionSource() != sensor.which) {
+                        continue;
+                    }
+
+                    switch (static_cast<SDL_SensorType>(sensor.sensor)) {
+                        case SDL_SENSOR_GYRO: {
+                            JoyConManager::UpdateJoyConGyroState(sensor.which, event.gsensor);
+                            break;
+                        }
+                        case SDL_SENSOR_ACCEL: {
+                            JoyConManager::UpdateJoyConAccelState(sensor.which, event.gsensor);
+                            break;
+                        }
+                        default: {
+                            break;
+                        }
+                    }
+                    if (sensor.sensor == SDL_SENSOR_GYRO || sensor.sensor == SDL_SENSOR_ACCEL) {
+                        session->SendInput();
+                    }
+                    break;
+                }
+                break;
+            }
+
+        } /*
     
 
     //while ((id = SDL_GetGamepads(&count)) == nullptr) {

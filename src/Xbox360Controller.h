@@ -9,5 +9,6 @@ class Xbox360Controller : public VirtualController {
         void Send(const PlayerState& state) const override;
 
     private:
+        static Sint16 InvertAxis(Sint16 axis_val);
 };
 #endif
