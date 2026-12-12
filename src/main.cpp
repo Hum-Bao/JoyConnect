@@ -105,19 +105,15 @@ int main(int /*unused*/, char** /*unused*/) {
 
             case SDL_EVENT_GAMEPAD_BUTTON_DOWN:
             case SDL_EVENT_GAMEPAD_BUTTON_UP: {
-                JoyConManager::UpdateJoyConButtonState(event.gdevice.which, event.gbutton);
-                for (const auto& session : SessionManager::GetPlayers()) {
-                    if (session != std::nullopt && session->UsesJoyCon(event.gdevice.which)) {
-                        session->SendInput();
-                        break;
-                    }
+                const auto& button = event.gbutton;
+
+                JoyConManager::UpdateJoyConButtonState(button);
+                auto* session = SessionManager::FindSessionByJoyCon(button.which);
+
+                if (session != nullptr) {
+                    session->UpdateButtons();
                 }
-                /*
-                if (!Mappings::DS4Mapping::send_state(
-                        JoyConFactory::GetJoyConSDL_Gamepad(event.gdevice.which), state,
-                        VIIPERServer::GetDS4DeviceHandle())) {
-                    std::cout << "Output failure with viiper\n";
-                }*/
+                break;
 
                 std::cout << Mappings::GetButtonLabelText(
                     static_cast<SDL_GamepadButton>(event.gbutton.button));
@@ -131,98 +127,45 @@ int main(int /*unused*/, char** /*unused*/) {
             }
 
             case SDL_EVENT_GAMEPAD_AXIS_MOTION: {
-                JoyConManager::UpdateJoyConAxisState(event.gdevice.which, event.gaxis);
-                for (const auto& session : SessionManager::GetPlayers()) {
-                    if (session != std::nullopt && session->UsesJoyCon(event.gdevice.which)) {
-                        session->SendInput();
-                        break;
-                    }
-                    /*
-                    std::cout << Mappings::GetAxisLabelText(
-                        static_cast<SDL_GamepadAxis>(event.gaxis.axis));
-                    std::cout << "\n";
-                    */
+                JoyConManager::UpdateJoyConAxesState(event.gaxis.which, event.gaxis);
+                auto* session = SessionManager::FindSessionByJoyCon(event.gaxis.which);
+                if (session != nullptr) {
+                    session->UpdateAxes();
                 }
                 break;
             }
 
             case SDL_EVENT_GAMEPAD_SENSOR_UPDATE: {
                 const auto& sensor = event.gsensor;
+                auto* session = SessionManager::FindSessionByJoyCon(event.gsensor.which);
 
-                for (const auto& session : SessionManager::GetPlayers()) {
-                    if (!session || session->GetMotionSource() != sensor.which) {
-                        continue;
-                    }
-
-                    switch (static_cast<SDL_SensorType>(sensor.sensor)) {
-                        case SDL_SENSOR_GYRO: {
-                            JoyConManager::UpdateJoyConGyroState(sensor.which, event.gsensor);
-                            break;
-                        }
-                        case SDL_SENSOR_ACCEL: {
-                            JoyConManager::UpdateJoyConAccelState(sensor.which, event.gsensor);
-                            break;
-                        }
-                        default: {
-                            break;
-                        }
-                    }
-                    if (sensor.sensor == SDL_SENSOR_GYRO || sensor.sensor == SDL_SENSOR_ACCEL) {
-                        session->SendInput();
-                    }
+                if (session == nullptr) {
                     break;
                 }
+
+                switch (static_cast<SDL_SensorType>(sensor.sensor)) {
+                    case SDL_SENSOR_GYRO: {
+                        JoyConManager::UpdateJoyConGyroState(sensor.which, event.gsensor);
+                        break;
+                    }
+                    case SDL_SENSOR_ACCEL: {
+                        JoyConManager::UpdateJoyConAccelState(sensor.which, event.gsensor);
+                        break;
+                    }
+                    default: {
+                        break;
+                    }
+                }
+                if (sensor.sensor == SDL_SENSOR_GYRO || sensor.sensor == SDL_SENSOR_ACCEL) {
+                    const auto* source = JoyConManager::GetJoyConState(sensor.which);
+                    if ((source != nullptr) && source->HasCompleteMotionSample()) {
+                        session->UpdateMotion(*source);
+                    }
+                }
+                break;
+
                 break;
             }
-
-        } /*
-    
-
-    //while ((id = SDL_GetGamepads(&count)) == nullptr) {
-    while (count == 0 || g_stop_requested == 0) {
-        std::cout << "No gamepads detected. Waiting for 5 seconds\n";
-        std::this_thread::sleep_for(std::chrono::seconds(5));
-        gamepad_ids = SDL_GetGamepads(&count);
-    }
-    //const char*;
-
-    */
-
-        /*
-    int count = 0;
-
-    SDL_JoystickID* raw_joystick_ids = SDL_GetGamepads(&count);
-
-    std::vector<SDL_JoystickID> instance_ids = std::vector<SDL_JoystickID>();
-
-    if (count > 0) {
-        for (int num = 0; num < count; ++num) {
-            instance_ids.push_back(raw_joystick_ids[num]);
-            std::cout << raw_joystick_ids[num] << "\n";
         }
-    }
-
-    if (!instance_ids.empty()) {
-        const size_t instance_id_num = instance_ids.size();
-        for (size_t index = 0; index < instance_id_num; ++index) {
-            std::cout << "Controller " << index
-                      << " name: " << SDL_GetJoystickNameForID(instance_ids[index]) << "\n";
-        }
-
-        std::vector<SDL_Gamepad*> gamepad_ids = std::vector<SDL_Gamepad*>();
-        gamepad_ids.reserve(instance_id_num);
-
-        for (size_t count = 0; count < instance_id_num; ++count) {
-            SDL_Gamepad* temp_gamepad = SDL_OpenGamepad(instance_ids[count]);
-            SDL_SetGamepadPlayerIndex(temp_gamepad, count);
-            gamepad_ids.push_back(temp_gamepad);
-        }
-
-        gamepad_ids.clear();
-        instance_ids.clear();
-
-        SDL_free(raw_joystick_ids);
-    }
-        */
     }
 }

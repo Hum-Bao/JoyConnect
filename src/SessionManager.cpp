@@ -73,6 +73,15 @@ bool SessionManager::RemovePlayer(std::optional<SDL_JoystickID> instance_id) {
     return false;
 }
 
+PlayerSession* SessionManager::FindSessionByJoyCon(SDL_JoystickID instance_id) {
+    for (auto& session : player_arr_) {
+        if (session && session->UsesJoyCon(instance_id)) {
+            return &*session;
+        }
+    }
+    return nullptr;
+}
+
 const std::array<std::optional<PlayerSession>, SessionManager::MAX_PLAYERS>&
 SessionManager::GetPlayers() {
     return player_arr_;

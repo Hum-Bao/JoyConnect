@@ -71,7 +71,7 @@ endif()
 set(THREADS_PREFER_PTHREAD_FLAG ON)
 find_package(Threads REQUIRED)
 
-add_executable(${PROJECT_NAME} src/main.cpp src/JoyCon.cpp src/JoyConState.cpp src/JoyConManager.cpp src/Mappings.cpp src/PlayerSession.cpp src/PlayerState.cpp src/SessionManager.cpp
+add_executable(${PROJECT_NAME} src/main.cpp src/JoyCon.cpp src/JoyConState.cpp src/JoyConManager.cpp src/Mappings.cpp src/PlayerSession.cpp src/SessionManager.cpp
     src/ViiperConnection.cpp src/VirtualController.cpp src/Xbox360Controller.cpp src/DualShock4Controller.cpp src/CommandListener.cpp)
 target_link_libraries(${PROJECT_NAME} PRIVATE SDL3::SDL3 Threads::Threads VIIPER::Client)
 

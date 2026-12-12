@@ -6,9 +6,9 @@ DualShock4Controller::DualShock4Controller(std::string type,
                                            std::unique_ptr<viiper::ViiperDevice> stream)
     : VirtualController(std::move(type), std::move(stream)) {}
 
-Sint8 DualShock4Controller::ScaleInt16ToInt8(Sint16 val) {
+std::int8_t DualShock4Controller::ScaleInt16ToInt8(std::int16_t val) {
     const auto shifted = static_cast<std::int32_t>(val) + 32768;
-    return static_cast<Sint8>((shifted / 256) - 128);
+    return static_cast<std::int8_t>((shifted / 256) - 128);
 }
 
 std::int16_t DualShock4Controller::EncodeGyro(float radians_per_sec) {
@@ -25,14 +25,14 @@ std::int16_t DualShock4Controller::EncodeAccel(float meters_per_sec_squared) {
 void DualShock4Controller::Send(const PlayerState& state) const {
     viiper::dualshock4::Input input{};
 
-    FaceButtonState face_buttons = state.GetFaceButtonState();
-    DPadState dpad = state.GetDpadState();
-    StickButtonState stick_buttons = state.GetStickButtonState();
-    BumperState bumpers = state.GetBumperState();
-    UtilityState utility = state.GetUtilityState();
-    AxisState axis = state.GetAxisState();
-    GyroState gyro = state.GetGyroState();
-    AccelState accel = state.GetAccelState();
+    FaceButtonState face_buttons = state.buttons.face;
+    DPadState dpad = state.buttons.dpad;
+    StickButtonState stick_buttons = state.buttons.sticks;
+    BumperState bumpers = state.buttons.bumpers;
+    UtilityState utility = state.buttons.utility;
+    AxesState axis = state.axes;
+    GyroState gyro = state.motion.gyro;
+    AccelState accel = state.motion.accel;
 
     if (face_buttons.south) {
         input.buttons |= viiper::dualshock4::ButtonCross;
@@ -103,7 +103,6 @@ void DualShock4Controller::Send(const PlayerState& state) const {
     }
 
     input.sticklx = DualShock4Controller::ScaleInt16ToInt8(axis.leftx);
-
     input.stickly = DualShock4Controller::ScaleInt16ToInt8(axis.lefty);
     input.stickrx = DualShock4Controller::ScaleInt16ToInt8(axis.rightx);
     input.stickry = DualShock4Controller::ScaleInt16ToInt8(axis.righty);

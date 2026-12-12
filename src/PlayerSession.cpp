@@ -1,7 +1,6 @@
 #include "PlayerSession.h"
 
 #include <utility>
-#include "JoyCon.h"
 #include "JoyConManager.h"
 #include "Mappings.h"
 
@@ -23,10 +22,29 @@ PlayerSession::GetJoystickIDs() const {
     return {left_, right_};
 }
 
+void PlayerSession::UpdateButtons() {
+    const auto* left = JoyConManager::GetJoyConState(left_);
+    const auto* right = JoyConManager::GetJoyConState(right_);
+
+    player_state_.buttons = Mappings::MapButtons(left, right, orientation_);
+    SendInput();
+}
+
+void PlayerSession::UpdateAxes() {
+    const auto* left = JoyConManager::GetJoyConState(left_);
+    const auto* right = JoyConManager::GetJoyConState(right_);
+
+    player_state_.axes = Mappings::MapAxes(left, right, orientation_);
+    SendInput();
+}
+
+void PlayerSession::UpdateMotion(const JoyConState& source) {
+    player_state_.motion = Mappings::MapMotion(source);
+    SendInput();
+}
+
 void PlayerSession::SendInput() const {
-    PlayerState state = Mappings::Map(JoyConManager::GetJoyConState(left_),
-                                      JoyConManager::GetJoyConState(right_), orientation_);
-    output_controller_->Send(state);
+    output_controller_->Send(player_state_);
 }
 
 [[nodiscard]] int PlayerSession::GetPlayerNum() const {

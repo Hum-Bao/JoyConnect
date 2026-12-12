@@ -7,19 +7,20 @@
 Xbox360Controller::Xbox360Controller(std::string type, std::unique_ptr<viiper::ViiperDevice> stream)
     : VirtualController(std::move(type), std::move(stream)) {}
 
-Sint16 Xbox360Controller::InvertAxis(Sint16 axis_val) {
-    return (axis_val == SDL_MIN_SINT16 ? SDL_MAX_SINT16 : static_cast<Sint16>(-axis_val));
+int16_t Xbox360Controller::InvertAxis(int16_t axis_val) {
+    return (axis_val == std::numeric_limits<int16_t>::min() ? std::numeric_limits<int16_t>::max()
+                                                            : static_cast<int16_t>(-axis_val));
 }
 
 void Xbox360Controller::Send(const PlayerState& state) const {
     viiper::xbox360::Input input{};
 
-    FaceButtonState face_buttons = state.GetFaceButtonState();
-    DPadState dpad = state.GetDpadState();
-    StickButtonState stick_buttons = state.GetStickButtonState();
-    BumperState bumpers = state.GetBumperState();
-    UtilityState utility = state.GetUtilityState();
-    AxisState axis = state.GetAxisState();
+    FaceButtonState face_buttons = state.buttons.face;
+    DPadState dpad = state.buttons.dpad;
+    StickButtonState stick_buttons = state.buttons.sticks;
+    BumperState bumpers = state.buttons.bumpers;
+    UtilityState utility = state.buttons.utility;
+    AxesState axis = state.axes;
 
     if (face_buttons.south) {
         input.buttons |= viiper::xbox360::ButtonA;

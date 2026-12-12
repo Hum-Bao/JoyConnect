@@ -35,9 +35,8 @@ void JoyConManager::DestroyJoyCon(SDL_JoystickID instance_id) {
     JoyConManager::joycon_map.erase(instance_id);
 }
 
-void JoyConManager::UpdateJoyConButtonState(SDL_JoystickID instance_id,
-                                            const SDL_GamepadButtonEvent& event) {
-    const auto it = joycon_map.find(instance_id);
+void JoyConManager::UpdateJoyConButtonState(const SDL_GamepadButtonEvent& event) {
+    const auto it = joycon_map.find(event.which);
     if (it == joycon_map.end()) {
         std::cout << "Can't update Joy-Con as it cannot be found\n";
         return;
@@ -45,14 +44,14 @@ void JoyConManager::UpdateJoyConButtonState(SDL_JoystickID instance_id,
     it->second.UpdateButtonState(event);
 }
 
-void JoyConManager::UpdateJoyConAxisState(SDL_JoystickID instance_id,
+void JoyConManager::UpdateJoyConAxesState(SDL_JoystickID instance_id,
                                           const SDL_GamepadAxisEvent& event) {
     const auto it = joycon_map.find(instance_id);
     if (it == joycon_map.end()) {
         std::cout << "Can't update Joy-Con as it cannot be found\n";
         return;
     }
-    it->second.UpdateAxisState(event);
+    it->second.UpdateAxesState(event);
 }
 
 void JoyConManager::UpdateJoyConGyroState(SDL_JoystickID instance_id,

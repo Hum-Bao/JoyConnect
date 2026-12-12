@@ -16,6 +16,8 @@ class SessionManager {
 
         static bool RemovePlayer(std::optional<SDL_JoystickID> instance_id);
 
+        static PlayerSession* FindSessionByJoyCon(SDL_JoystickID instance_id);
+
         static const std::array<std::optional<PlayerSession>, SessionManager::MAX_PLAYERS>&
         GetPlayers();
 

@@ -5,6 +5,7 @@
 #include <memory>
 #include <optional>
 #include <utility>
+#include "JoyConState.h"
 #include "SDL3/SDL_joystick.h"
 #include "VirtualController.h"
 
@@ -18,7 +19,12 @@ class PlayerSession {
                       int player_num);
 
         [[nodiscard]] bool UsesJoyCon(SDL_JoystickID id) const;
+
+        void UpdateButtons();
+        void UpdateAxes();
+        void UpdateMotion(const JoyConState& source);
         void SendInput() const;
+
         [[nodiscard]] std::pair<std::optional<SDL_JoystickID>, std::optional<SDL_JoystickID>>
         GetJoystickIDs() const;
 
@@ -42,6 +48,7 @@ class PlayerSession {
         std::optional<SDL_JoystickID> left_;
         std::optional<SDL_JoystickID> right_;
         Orientation orientation_;
+        PlayerState player_state_;
         std::unique_ptr<VirtualController> output_controller_;
         int player_num_;
 };

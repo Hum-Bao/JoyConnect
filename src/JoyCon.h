@@ -16,7 +16,7 @@ class JoyCon {
         JoyCon& operator=(const JoyCon&) = delete;
 
         void UpdateButtonState(const SDL_GamepadButtonEvent& event);
-        void UpdateAxisState(const SDL_GamepadAxisEvent& event);
+        void UpdateAxesState(const SDL_GamepadAxisEvent& event);
         void UpdateGyroState(const SDL_GamepadSensorEvent& event);
         void UpdateAccelState(const SDL_GamepadSensorEvent& event);
 

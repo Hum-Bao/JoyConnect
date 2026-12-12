@@ -25,8 +25,8 @@ void JoyCon::UpdateButtonState(const SDL_GamepadButtonEvent& event) {
     state_.UpdateButtons(event);
 }
 
-void JoyCon::UpdateAxisState(const SDL_GamepadAxisEvent& event) {
-    state_.UpdateAxis(event);
+void JoyCon::UpdateAxesState(const SDL_GamepadAxisEvent& event) {
+    state_.UpdateAxes(event);
 }
 
 void JoyCon::UpdateGyroState(const SDL_GamepadSensorEvent& event) {
