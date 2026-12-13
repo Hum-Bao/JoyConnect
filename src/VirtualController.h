@@ -6,6 +6,8 @@
 #include <viiper/device.hpp>
 #include "PlayerState.h"
 
+//TODO: Make VirtualController input persistent as well - Hum-Bao
+
 class VirtualController {
     public:
         virtual ~VirtualController() = default;

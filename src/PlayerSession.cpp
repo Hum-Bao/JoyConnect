@@ -3,6 +3,7 @@
 #include <utility>
 #include "JoyConManager.h"
 #include "Mappings.h"
+#include "SDL3/SDL_joystick.h"
 
 PlayerSession::PlayerSession(std::optional<SDL_JoystickID> left,
                              std::optional<SDL_JoystickID> right, Orientation orientation,
@@ -47,28 +48,51 @@ void PlayerSession::SendInput() const {
     output_controller_->Send(player_state_);
 }
 
+void PlayerSession::RefreshState() {
+    const auto* left = JoyConManager::GetJoyConState(left_);
+    const auto* right = JoyConManager::GetJoyConState(right_);
+
+    player_state_.buttons = Mappings::MapButtons(left, right, orientation_);
+
+    player_state_.axes = Mappings::MapAxes(left, right, orientation_);
+
+    SendInput();
+}
+
 [[nodiscard]] int PlayerSession::GetPlayerNum() const {
     return player_num_;
 }
 
 [[nodiscard]] std::optional<SDL_JoystickID> PlayerSession::GetMotionSource() const {
-    if (output_controller_->GetType() != "dualshock4") {
+    if (output_controller_->GetType() == "xbox360") {
         return std::nullopt;
     }
     return (right_ != std::nullopt) ? right_ : left_;
 }
 
 [[nodiscard]] bool PlayerSession::EnableGyro() const {
-    SDL_JoystickID instance_id = GetMotionSource().value();
-    if (instance_id == right_ && left_ != std::nullopt) {
-        JoyConManager::DisableJoyConMotion(left_.value());
+    const auto source = GetMotionSource();
+
+    if (source == std::nullopt) {
+        return false;
     }
-    return JoyConManager::EnableJoyConMotion(instance_id);
+
+    if (source == right_ && left_ != std::nullopt) {
+
+        JoyConManager::DisableJoyConMotion(*left_);
+    }
+
+    return JoyConManager::EnableJoyConMotion(*source);
 }
 
 [[nodiscard]] bool PlayerSession::DisableGyro() const {
-    SDL_JoystickID instance_id = GetMotionSource().value();
-    return JoyConManager::DisableJoyConMotion(instance_id);
+    const auto source = GetMotionSource();
+
+    if (source == std::nullopt) {
+        return false;
+    }
+
+    return JoyConManager::DisableJoyConMotion(*source);
 }
 
 [[nodiscard]] const std::unique_ptr<VirtualController>& PlayerSession::GetOutputController() const {

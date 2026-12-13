@@ -25,6 +25,8 @@ class PlayerSession {
         void UpdateMotion(const JoyConState& source);
         void SendInput() const;
 
+        void RefreshState();
+
         [[nodiscard]] std::pair<std::optional<SDL_JoystickID>, std::optional<SDL_JoystickID>>
         GetJoystickIDs() const;
 

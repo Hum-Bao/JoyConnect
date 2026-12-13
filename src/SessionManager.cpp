@@ -50,6 +50,7 @@ bool SessionManager::AddPlayer(std::optional<SDL_JoystickID> left,
     }
 
     if (player_arr_[index] != std::nullopt) {
+        player_arr_[index]->RefreshState();
         return true;
     }
     std::cout << "Error creating new PlayerSession\n";
@@ -149,6 +150,7 @@ bool SessionManager::JoinControllers(int first_player, int second_player) {
         std::cerr << "Error enabling gyro on join\n";
     }
 
+    first_session->RefreshState();
     first_session->SendInput();
     return true;
 }
@@ -186,7 +188,7 @@ bool SessionManager::SplitController(int first_player) {
         first_session->SetLeftJoystickID(left_instance_id);
         return false;
     }
-
+    first_session->RefreshState();
     first_session->SendInput();
 
     return true;

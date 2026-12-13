@@ -231,15 +231,15 @@ AxesState Mappings::MapAxesHorizontal(const JoyConState* left, const JoyConState
 
     if (left != nullptr) {
         const auto& raw_val = left->GetAxesState();
-        axes.leftx = InvertAxis(ApplyDeadzone(raw_val[SDL_GAMEPAD_AXIS_LEFTX]));
-        axes.lefty = ApplyDeadzone(raw_val[SDL_GAMEPAD_AXIS_LEFTY]);
+        axes.leftx = ApplyDeadzone(raw_val[SDL_GAMEPAD_AXIS_LEFTY]);
+        axes.lefty = InvertAxis(ApplyDeadzone(raw_val[SDL_GAMEPAD_AXIS_LEFTX]));
         axes.left_trigger = raw_val[SDL_GAMEPAD_AXIS_LEFT_TRIGGER] > DEADZONE_POS ? 255 : 0;
     }
 
     if (right != nullptr) {
         const auto& raw_val = right->GetAxesState();
-        axes.rightx = ApplyDeadzone(raw_val[SDL_GAMEPAD_AXIS_RIGHTX]);
-        axes.righty = ApplyDeadzone(raw_val[SDL_GAMEPAD_AXIS_RIGHTY]);
+        axes.rightx = InvertAxis(ApplyDeadzone(raw_val[SDL_GAMEPAD_AXIS_RIGHTY]));
+        axes.righty = ApplyDeadzone(raw_val[SDL_GAMEPAD_AXIS_RIGHTX]);
         axes.right_trigger = raw_val[SDL_GAMEPAD_AXIS_RIGHT_TRIGGER] > DEADZONE_POS ? 255 : 0;
     }
 
@@ -262,18 +262,4 @@ MotionState Mappings::MapMotion(const JoyConState& source) {
         .gyro = {.gyrox = gyro[0], .gyroy = gyro[1], .gyroz = gyro[2]},
         .accel = {.accelx = accel[0], .accely = accel[1], .accelz = accel[2]},
     };
-}
-
-PlayerState Mappings::MapVertical(const JoyConState* left, const JoyConState* right) {}
-
-PlayerState Mappings::MapHorizontal(const JoyConState* left, const JoyConState* right) {}
-
-PlayerState Mappings::Map(const JoyConState* left, const JoyConState* right,
-                          Orientation orientation) {
-
-    if (orientation == Orientation::JOYCON_VERTICAL) {
-        return MapVertical(left, right);
-    }
-
-    return MapHorizontal(left, right);
 }

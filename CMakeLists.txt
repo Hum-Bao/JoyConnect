@@ -3,8 +3,6 @@ project(JoyConnect VERSION 0.1.0 LANGUAGES C CXX)
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-#add_executable(JoyConnect main.cpp)
-
 # Output binaries and shared libraries (like SDL3.dll) to the same folder
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/$<CONFIG>")
 set(CMAKE_LIBRARY_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/$<CONFIG>")
@@ -13,7 +11,7 @@ include(FetchContent)
 FetchContent_Declare(
     SDL3
     GIT_REPOSITORY https://github.com/libsdl-org/SDL.git
-    GIT_TAG        release-3.4.22  # Replace with your desired release tag
+    GIT_TAG        release-3.4.22
     GIT_SHALLOW    TRUE
 )
 # SDL only handles controller input. Video also controls rendering, GPU, and camera.
@@ -29,12 +27,11 @@ set(SDL_STATIC ON CACHE BOOL "" FORCE)
 
 FetchContent_MakeAvailable(SDL3)
 
-set(VIIPER_VERSION "0.9.0")
+set(VIIPER_VERSION "0.10.0")
 # Client for standalone VIIPER servers (local or remote).
 FetchContent_Declare(
     viiper_client_headers
     URL "https://github.com/Alia5/VIIPER/releases/download/v${VIIPER_VERSION}/viiper-cpp-client-library-headers.zip"
-    #URL "https://github.com/Alia5/VIIPER/releases/download/dev-snapshot/cpp-client-library-headers-Snapshot.zip"
     DOWNLOAD_EXTRACT_TIMESTAMP TRUE
 )
 FetchContent_Declare(

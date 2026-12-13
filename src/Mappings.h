@@ -20,9 +20,6 @@ class Mappings {
 
         static MotionState MapMotion(const JoyConState& source);
 
-        static PlayerState Map(const JoyConState* left, const JoyConState* right,
-                               Orientation orientation);
-
         const static int DEADZONE_POS = 8000;
         const static int DEADZONE_NEG = -8000;
 
@@ -36,9 +33,6 @@ class Mappings {
     private:
         static bool IsButtonDown(const JoyConState* left, const JoyConState* right,
                                  SDL_GamepadButton button);
-
-        static PlayerState MapVertical(const JoyConState* left, const JoyConState* right);
-        static PlayerState MapHorizontal(const JoyConState* left, const JoyConState* right);
 
         static ButtonState MapButtonsVertical(const JoyConState* left, const JoyConState* right);
         static ButtonState MapButtonsHorizontal(const JoyConState* left, const JoyConState* right);

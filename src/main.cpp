@@ -139,7 +139,7 @@ int main(int /*unused*/, char** /*unused*/) {
                 const auto& sensor = event.gsensor;
                 auto* session = SessionManager::FindSessionByJoyCon(event.gsensor.which);
 
-                if (session == nullptr) {
+                if (session == nullptr || session->GetMotionSource() != sensor.which) {
                     break;
                 }
 
