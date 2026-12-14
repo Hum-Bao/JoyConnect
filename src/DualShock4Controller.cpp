@@ -6,6 +6,10 @@ DualShock4Controller::DualShock4Controller(std::string type,
                                            std::unique_ptr<viiper::ViiperDevice> stream)
     : VirtualController(std::move(type), std::move(stream)) {}
 
+DualShock4Controller::~DualShock4Controller() {
+    stream_->stop();
+}
+
 std::int8_t DualShock4Controller::ScaleInt16ToInt8(std::int16_t val) {
     const auto shifted = static_cast<std::int32_t>(val) + 32768;
     return static_cast<std::int8_t>((shifted / 256) - 128);
@@ -119,4 +123,22 @@ void DualShock4Controller::Send(const PlayerState& state) const {
     input.accelz = EncodeAccel(accel.accelz);
 
     stream_->send(input);
+}
+
+void DualShock4Controller::OutputCallback(const std::uint8_t* data, std::size_t size) const {
+    auto output = viiper::dualshock4::Output::from_bytes(data, size);
+
+    if (output.is_error()) {
+        return;
+    }
+
+    const auto& output_val = output.value();
+
+    if ((output_val.updateflags & viiper::dualshock4::UpdateFlagRumble) != 0U) {
+        uint8_t large_motor = output_val.rumblelarge;
+        uint8_t small_motor = output_val.rumblesmall;
+
+        PushRumbleEvent(rumble_event_,
+                        {.id = GetID(), .low_freq = large_motor, .high_freq = small_motor});
+    }
 }

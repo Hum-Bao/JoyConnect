@@ -12,6 +12,10 @@ int16_t Xbox360Controller::InvertAxis(int16_t axis_val) {
                                                             : static_cast<int16_t>(-axis_val));
 }
 
+Xbox360Controller::~Xbox360Controller() {
+    stream_->stop();
+}
+
 void Xbox360Controller::Send(const PlayerState& state) const {
     viiper::xbox360::Input input{};
 
@@ -100,4 +104,15 @@ void Xbox360Controller::Send(const PlayerState& state) const {
     input.rt = axis.right_trigger;
 
     stream_->send(input);
+}
+
+void Xbox360Controller::OutputCallback(const std::uint8_t* data, std::size_t size) const {
+    auto output = viiper::xbox360::Output::from_bytes(data, size);
+
+    if (output.is_error()) {
+        return;
+    }
+
+    PushRumbleEvent(rumble_event_,
+                    {.id = GetID(), .low_freq = output->left, .high_freq = output->right});
 }

@@ -1,5 +1,4 @@
 #include "PlayerSession.h"
-
 #include <utility>
 #include "JoyConManager.h"
 #include "Mappings.h"
@@ -16,6 +15,10 @@ PlayerSession::PlayerSession(std::optional<SDL_JoystickID> left,
 
 [[nodiscard]] bool PlayerSession::UsesJoyCon(SDL_JoystickID id) const {
     return left_ == id || right_ == id;
+}
+
+[[nodiscard]] bool PlayerSession::UsesVirtualController(uint8_t id) const {
+    return output_controller_->GetID() == id;
 }
 
 [[nodiscard]] std::pair<std::optional<SDL_JoystickID>, std::optional<SDL_JoystickID>>
@@ -97,6 +100,20 @@ void PlayerSession::RefreshState() {
 
 [[nodiscard]] const std::unique_ptr<VirtualController>& PlayerSession::GetOutputController() const {
     return output_controller_;
+}
+
+void PlayerSession::SetRumble(uint8_t low_freq, uint8_t high_freq) {
+    const uint16_t low = low_freq * 257;
+    const uint16_t high = high_freq * 257;
+
+    if (left_ && right_) {
+        JoyConManager::RumbleJoyCon(*left_, low, 0);
+        JoyConManager::RumbleJoyCon(*right_, 0, high);
+    } else if (left_) {
+        JoyConManager::RumbleJoyCon(*left_, low, high);
+    } else if (right_) {
+        JoyConManager::RumbleJoyCon(*right_, low, high);
+    }
 }
 
 [[nodiscard]] Orientation PlayerSession::GetOrientation() const {

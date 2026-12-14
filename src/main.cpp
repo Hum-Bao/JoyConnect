@@ -16,6 +16,7 @@
 #include "SDL3/SDL_stdinc.h"
 #include "SessionManager.h"
 #include "ViiperConnection.h"
+#include "VirtualController.h"
 
 int main(int /*unused*/, char** /*unused*/) {
     /*
@@ -38,6 +39,20 @@ int main(int /*unused*/, char** /*unused*/) {
     }
     std::jthread command_listener(CommandListener::Listen, command_event);
 
+    const Uint32 output_event = SDL_RegisterEvents(1);
+    if (output_event == 0) {
+        SDL_Log("Could not register output event: %s", SDL_GetError());
+        return 1;
+    }
+
+    const Uint32 rumble_event = SDL_RegisterEvents(1);
+    if (rumble_event == 0) {
+        SDL_Log("Could not register rumble event: %s", SDL_GetError());
+        return 1;
+    }
+
+    VirtualController::SetEventCodes(output_event, rumble_event);
+
     //VIIPERServer::InitServer("127.0.0.1:3245");
     //DS4DeviceState state{};
 
@@ -57,6 +72,18 @@ int main(int /*unused*/, char** /*unused*/) {
                 static_cast<CommandListener::Command*>(event.user.data1)};
             CommandListener::HandleCommand(*command);
             // CommandListener::ListPlayers();
+            continue;
+        }
+
+        if (event.type == rumble_event) {
+            std::unique_ptr<VirtualController::RumbleEvent> rumble{
+                static_cast<VirtualController::RumbleEvent*>(event.user.data1)};
+            PlayerSession* session = SessionManager::FindSessionByVirtualControllerID(rumble->id);
+            if (session != nullptr) {
+                session->SetRumble(rumble->low_freq, rumble->high_freq);
+            } else {
+                std::cerr << "Cannot find session belonging to rumble event\n";
+            }
             continue;
         }
 
@@ -99,7 +126,7 @@ int main(int /*unused*/, char** /*unused*/) {
 
             case SDL_EVENT_GAMEPAD_REMOVED: {
                 SessionManager::RemovePlayer(event.gdevice.which);
-                //Connections::RemoveJoyCon(event.gdevice.which);
+                JoyConManager::DestroyJoyCon(event.gdevice.which);
                 break;
             }
 

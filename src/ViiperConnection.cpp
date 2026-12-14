@@ -1,6 +1,8 @@
 #include "ViiperConnection.h"
 #include <iostream>
 #include <viiper/client.hpp>
+#include <viiper/devices/dualshock4.hpp>
+#include <viiper/devices/xbox360.hpp>
 #include "DualShock4Controller.h"
 #include "Xbox360Controller.h"
 
@@ -47,15 +49,22 @@ void ViiperConnection::Init(const std::string& address) {
     std::cout << "Connected to device " << device_info_.devid << " on bus " << device_info_.busid
               << "\n";
 
-    if (controller_type == "xbox360") {
-        return std::make_unique<Xbox360Controller>(controller_type,
-                                                   std::move(stream_result.value()));
-    }
-    if (controller_type == "dualshock4") {
-        return std::make_unique<DualShock4Controller>(controller_type,
-                                                      std::move(stream_result.value()));
-    }
+    std::unique_ptr<VirtualController> controller;
+    int packet_size = 0;
 
-    std::cout << "Invalid controller type provided " << controller_type << "\n";
-    return nullptr;
+    if (controller_type == "xbox360") {
+        controller =
+            std::make_unique<Xbox360Controller>(controller_type, std::move(stream_result.value()));
+        packet_size = viiper::dualshock4::OUTPUT_SIZE;
+    } else if (controller_type == "dualshock4") {
+        controller = std::make_unique<DualShock4Controller>(controller_type,
+                                                            std::move(stream_result.value()));
+        packet_size = viiper::dualshock4::OUTPUT_SIZE;
+    } else {
+        std::cout << "Invalid controller type provided " << controller_type << "\n";
+        return nullptr;
+    }
+    controller->ListenForOutput(packet_size);
+
+    return controller;
 }

@@ -19,6 +19,7 @@ class PlayerSession {
                       int player_num);
 
         [[nodiscard]] bool UsesJoyCon(SDL_JoystickID id) const;
+        [[nodiscard]] bool UsesVirtualController(uint8_t id) const;
 
         void UpdateButtons();
         void UpdateAxes();
@@ -38,6 +39,8 @@ class PlayerSession {
         [[nodiscard]] bool DisableGyro() const;
 
         [[nodiscard]] const std::unique_ptr<VirtualController>& GetOutputController() const;
+
+        void SetRumble(uint8_t low_freq, uint8_t high_freq);
 
         [[nodiscard]] Orientation GetOrientation() const;
         void RotateOrientation();

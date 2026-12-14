@@ -23,6 +23,7 @@ class JoyConManager {
                                           const SDL_GamepadSensorEvent& event);
         static void UpdateJoyConAccelState(SDL_JoystickID instance_id,
                                            const SDL_GamepadSensorEvent& event);
+        static void RumbleJoyCon(SDL_JoystickID instance_id, uint16_t low_freq, uint16_t high_freq);
 
         static bool EnableJoyConMotion(SDL_JoystickID instance_id);
         static bool DisableJoyConMotion(SDL_JoystickID instance_id);

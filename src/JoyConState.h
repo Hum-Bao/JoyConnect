@@ -5,7 +5,6 @@
 #include <array>
 #include <optional>
 #include "SDL3/SDL_gamepad.h"
-#include "SDL3/SDL_stdinc.h"
 
 class JoyConState {
 

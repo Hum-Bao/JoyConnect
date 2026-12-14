@@ -43,8 +43,8 @@ bool SessionManager::AddPlayer(std::optional<SDL_JoystickID> left,
             return false;
         }
     }
-    player_arr_[index] = PlayerSession(left, right, orientation,
-                                       ViiperConnection::CreateVirtualController(type), index + 1);
+    player_arr_[index].emplace(left, right, orientation,
+                               ViiperConnection::CreateVirtualController(type), index + 1);
     if (!player_arr_[index]->EnableGyro()) {
         std::cerr << "Error initializing gyro on creation\n";
     }
@@ -66,7 +66,7 @@ bool SessionManager::RemovePlayer(std::optional<SDL_JoystickID> instance_id) {
             if (!session->DisableGyro()) {
                 std::cerr << "Error disabling gyro on player leave\n";
             }
-
+            session->SetRumble(0, 0);
             session.reset();
             return true;
         }
@@ -77,6 +77,15 @@ bool SessionManager::RemovePlayer(std::optional<SDL_JoystickID> instance_id) {
 PlayerSession* SessionManager::FindSessionByJoyCon(SDL_JoystickID instance_id) {
     for (auto& session : player_arr_) {
         if (session && session->UsesJoyCon(instance_id)) {
+            return &*session;
+        }
+    }
+    return nullptr;
+}
+
+PlayerSession* SessionManager::FindSessionByVirtualControllerID(std::uint8_t id) {
+    for (auto& session : player_arr_) {
+        if (session && session->UsesVirtualController(id)) {
             return &*session;
         }
     }
