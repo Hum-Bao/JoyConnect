@@ -55,7 +55,7 @@ void ViiperConnection::Init(const std::string& address) {
     if (controller_type == "xbox360") {
         controller =
             std::make_unique<Xbox360Controller>(controller_type, std::move(stream_result.value()));
-        packet_size = viiper::dualshock4::OUTPUT_SIZE;
+        packet_size = viiper::xbox360::OUTPUT_SIZE;
     } else if (controller_type == "dualshock4") {
         controller = std::make_unique<DualShock4Controller>(controller_type,
                                                             std::move(stream_result.value()));
