@@ -3,6 +3,10 @@ name: Build (Reusable)
 on:
   workflow_call:
     inputs:
+      ref:
+        description: 'Git ref (tag or commit SHA) to check out; defaults to caller ref'
+        type: string
+        default: ''
       build_type:
         description: 'CMake build type (Release or Debug)'
         type: string
@@ -32,6 +36,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
 
       - name: Set up MSYS2 (MinGW-w64 UCRT64)
         uses: msys2/setup-msys2@v2

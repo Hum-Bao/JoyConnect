@@ -20,19 +20,45 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       tag: ${{ steps.meta.outputs.tag }}
+      build_ref: ${{ steps.meta.outputs.build_ref }}
+      target_commitish: ${{ steps.meta.outputs.target_commitish }}
       is_prerelease: ${{ steps.meta.outputs.is_prerelease }}
       make_latest: ${{ steps.meta.outputs.make_latest }}
     steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
       - id: meta
         env:
           INPUT_TAG: ${{ inputs.tag }}
           REF_NAME: ${{ github.ref_name }}
+          EVENT_NAME: ${{ github.event_name }}
         run: |
           TAG="${INPUT_TAG:-$REF_NAME}"
 
           if [[ ! "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
             echo "::error::Invalid SemVer tag '$TAG'. Expected vX.Y.Z or vX.Y.Z-prerelease"
             exit 1
+          fi
+
+          if git ls-remote --exit-code --tags origin "refs/tags/${TAG}" >/dev/null 2>&1; then
+            echo "build_ref=refs/tags/${TAG}" >> "$GITHUB_OUTPUT"
+            echo "target_commitish=" >> "$GITHUB_OUTPUT"
+          else
+            status=$?
+            if [[ "$status" -ne 2 ]]; then
+              echo "::error::Failed to query tags on origin (git ls-remote exited with $status)."
+              exit "$status"
+            fi
+            if [[ "$EVENT_NAME" == "workflow_dispatch" ]]; then
+              echo "build_ref=${GITHUB_SHA}" >> "$GITHUB_OUTPUT"
+              echo "target_commitish=${GITHUB_SHA}" >> "$GITHUB_OUTPUT"
+            else
+              echo "::error::Tag '${TAG}' does not exist on origin."
+              exit 1
+            fi
           fi
 
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
@@ -49,6 +75,7 @@ jobs:
     needs: prepare
     uses: ./.github/workflows/_build.yml
     with:
+      ref: ${{ needs.prepare.outputs.build_ref }}
       build_type: Release
       package_name: JoyConnect-${{ needs.prepare.outputs.tag }}-windows-x64
       run_clang_tidy: false
@@ -69,6 +96,7 @@ jobs:
         uses: softprops/action-gh-release@v3
         with:
           tag_name: ${{ needs.prepare.outputs.tag }}
+          target_commitish: ${{ needs.prepare.outputs.target_commitish }}
           name: JoyConnect ${{ needs.prepare.outputs.tag }}
           prerelease: ${{ needs.prepare.outputs.is_prerelease == 'true' }}
           make_latest: ${{ needs.prepare.outputs.make_latest }}
