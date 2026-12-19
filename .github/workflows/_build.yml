@@ -35,7 +35,7 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           ref: ${{ inputs.ref }}
 
@@ -55,7 +55,7 @@ jobs:
         run: pacman --noconfirm --needed -S mingw-w64-ucrt-x86_64-clang-tools-extra
 
       - name: Cache FetchContent dependencies
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: build/_deps
           key: msys2-ucrt64-${{ inputs.build_type }}-deps-${{ hashFiles('CMakeLists.txt') }}
@@ -93,7 +93,7 @@ jobs:
           sha256sum "${PACKAGE_NAME}.zip" > "${PACKAGE_NAME}.zip.sha256"
 
       - name: Upload build artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: ${{ inputs.package_name }}
           path: |
