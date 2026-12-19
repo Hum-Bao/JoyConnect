@@ -1,0 +1,48 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'src/**'
+      - 'CMakeLists.txt'
+      - '.clang-format'
+      - '.clang-tidy'
+      - '.github/workflows/**'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'src/**'
+      - 'CMakeLists.txt'
+      - '.clang-format'
+      - '.clang-tidy'
+      - '.github/workflows/**'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  format:
+    name: Format Check (clang-format)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Check formatting
+        run: |
+            sudo apt-get update && sudo apt-get install -y clang-format
+            find src -type f \( -name '*.cpp' -o -name '*.h' \) -print0 | xargs -0 -r clang-format --dry-run --Werror
+
+  build:
+    name: Build & Lint
+    uses: ./.github/workflows/_build.yml
+    with:
+      build_type: Release
+      package_name: JoyConnect-ci-${{ github.sha }}-windows-x64
+      run_clang_tidy: true
+      retention_days: 14

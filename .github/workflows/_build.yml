@@ -1,0 +1,103 @@
+name: Build (Reusable)
+
+on:
+  workflow_call:
+    inputs:
+      ref:
+        description: 'Git ref (tag or commit SHA) to check out; defaults to caller ref'
+        type: string
+        default: ''
+      build_type:
+        description: 'CMake build type (Release or Debug)'
+        type: string
+        default: 'Release'
+      package_name:
+        description: 'Base filename for the output zip archive'
+        type: string
+        required: true
+      run_clang_tidy:
+        description: 'Run clang-tidy after configure'
+        type: boolean
+        default: false
+      retention_days:
+        description: 'Artifact retention in days'
+        type: number
+        default: 14
+
+defaults:
+  run:
+    shell: msys2 {0}
+
+jobs:
+  build:
+    name: Build Windows (MinGW-w64)
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
+
+      - name: Set up MSYS2 (MinGW-w64 UCRT64)
+        uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          update: true
+          install: >-
+            mingw-w64-ucrt-x86_64-gcc
+            mingw-w64-ucrt-x86_64-cmake
+            mingw-w64-ucrt-x86_64-ninja
+            mingw-w64-ucrt-x86_64-openssl
+
+      - name: Install clang-tidy (when enabled)
+        if: inputs.run_clang_tidy
+        run: pacman --noconfirm --needed -S mingw-w64-ucrt-x86_64-clang-tools-extra
+
+      - name: Cache FetchContent dependencies
+        uses: actions/cache@v6
+        with:
+          path: build/_deps
+          key: msys2-ucrt64-${{ inputs.build_type }}-deps-${{ hashFiles('CMakeLists.txt') }}
+          restore-keys: |
+            msys2-ucrt64-${{ inputs.build_type }}-deps-
+
+      - name: Configure CMake
+        env:
+          BUILD_TYPE: ${{ inputs.build_type }}
+        run: |
+          cmake -S . -B build -G Ninja \
+            -DCMAKE_BUILD_TYPE="$BUILD_TYPE" \
+            -DCMAKE_EXPORT_COMPILE_COMMANDS=ON \
+            -DCMAKE_C_COMPILER=gcc \
+            -DCMAKE_CXX_COMPILER=g++
+
+      - name: Build
+        run: cmake --build build --parallel
+
+      - name: Run clang-tidy
+        if: inputs.run_clang_tidy
+        run: |
+          clang-tidy -p build \
+            --header-filter='^.*[/\\]src[/\\].*$' \
+            src/*.cpp
+
+      - name: Package portable ZIP and SHA-256 checksum
+        env:
+          PACKAGE_NAME: ${{ inputs.package_name }}
+        run: |
+          mkdir -p dist
+          cpack --config build/CPackConfig.cmake -G ZIP -B dist \
+            -D CPACK_PACKAGE_FILE_NAME="$PACKAGE_NAME"
+          cd dist
+          sha256sum "${PACKAGE_NAME}.zip" > "${PACKAGE_NAME}.zip.sha256"
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ inputs.package_name }}
+          path: |
+            dist/${{ inputs.package_name }}.zip
+            dist/${{ inputs.package_name }}.zip.sha256
+          retention-days: ${{ inputs.retention_days }}
+          if-no-files-found: error
