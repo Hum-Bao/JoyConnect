@@ -91,9 +91,10 @@ target_link_libraries(${PROJECT_NAME} PRIVATE SDL3::SDL3 Threads::Threads VIIPER
 # without running `cmake --install` or adding WinLibs opt/bin to PATH.
 if(MINGW AND OPENSSL_CRYPTO_LIBRARY MATCHES "\\.dll\\.a$")
     get_filename_component(crypto_lib_dir "${OPENSSL_CRYPTO_LIBRARY}" DIRECTORY)
+    string(REGEX MATCH "^[0-9]+" JOYCONNECT_OPENSSL_MAJOR "${OPENSSL_VERSION}")
 
     find_file(JOYCONNECT_CRYPTO_DLL
-        NAMES libcrypto-3-x64.dll
+        NAMES "libcrypto-${JOYCONNECT_OPENSSL_MAJOR}-x64.dll"
         PATHS "${crypto_lib_dir}/../bin"
         NO_DEFAULT_PATH
         REQUIRED
