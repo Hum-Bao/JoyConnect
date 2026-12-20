@@ -1,5 +1,6 @@
 #include "ViiperConnection.h"
 #include <iostream>
+#include <thread>
 #include <viiper/client.hpp>
 #include <viiper/devices/dualshock4.hpp>
 #include <viiper/devices/xbox360.hpp>
@@ -10,13 +11,26 @@ ViiperConnection::~ViiperConnection() {
     client_->busdeviceremove(device_info_.busid, device_info_.devid);
 }
 
-void ViiperConnection::Init(const std::string& address) {
-    client_.emplace(address, 3242);
+void ViiperConnection::Init(const std::string& address, int port) {
+    client_.emplace(address, port);
 
     auto bus_list = client_->buslist();
     if (bus_list.is_error()) {
-        std::cerr << "BusList error: " << bus_list.error().to_string() << "\n";
-        return;
+        if (bus_list.error().to_string() ==
+            ("connection failed: " + address + ":" + std::to_string(port))) {
+            while (true) {
+                std::cout << "Failed to connect to VIIPER server. Retrying in 5 seconds\n";
+                bus_list = client_->buslist();
+                if (!bus_list.is_error()) {
+                    break;
+                }
+                std::this_thread::sleep_for(std::chrono::seconds(5));
+            }
+
+        } else {
+            std::cerr << "BusList error: " << bus_list.error().to_string() << "\n";
+            return;
+        }
     }
 
     if (bus_list.value().buses.empty()) {
@@ -29,6 +43,7 @@ void ViiperConnection::Init(const std::string& address) {
     } else {
         bus_id_ = bus_list.value().buses[0];
     }
+    std::cout << "Connected to VIIPER server\n";
 }
 
 [[nodiscard]] std::unique_ptr<VirtualController> ViiperConnection::CreateVirtualController(

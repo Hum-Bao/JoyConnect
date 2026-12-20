@@ -11,7 +11,7 @@ class ViiperConnection {
         //static ViiperConnection(std::string host, std::uint16_t port);
         ~ViiperConnection();
         ViiperConnection() = delete;
-        static void Init(const std::string& address);
+        static void Init(const std::string& address, int port);
 
         [[nodiscard]] static std::unique_ptr<VirtualController> CreateVirtualController(
             std::string controller_type);
