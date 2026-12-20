@@ -12,10 +12,7 @@ JoyConnect is a C++20 utility that maps Nintendo Switch Joy-Con controllers to v
 
 ## Requirements
 
-- **Windows (x64)**
-- **[VIIPER](https://github.com/Alia5/VIIPER/releases/tag/v0.10.1) (`v0.10.1`)** — `viiper-windows-amd64.exe` is **not** bundled with JoyConnect releases and must be downloaded separately.
-
-> **Note:** Make sure the VIIPER server version matches the version JoyConnect was built against (`v0.10.1`).
+- **[VIIPER](https://github.com/Alia5/VIIPER/releases/tag/v0.10.1)** — viiper-windows-amd64.exe is not bundled with JoyConnect releases and must be downloaded separately.
 
 ## Running a Release Build
 
