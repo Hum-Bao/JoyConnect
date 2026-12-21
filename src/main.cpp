@@ -5,6 +5,7 @@
 #include <thread>
 #include <vector>
 #include "CommandListener.h"
+#include "ConfigReader.h"
 #include "JoyConManager.h"
 #include "Mappings.h"
 #include "PlayerSession.h"
@@ -56,7 +57,25 @@ int main(int /*unused*/, char** /*unused*/) {
     //VIIPERServer::InitServer("127.0.0.1:3245");
     //DS4DeviceState state{};
 
-    ViiperConnection::Init("127.0.0.1");
+    ConfigReader::Init();
+    std::pair<std::string, int> viiper_info = ConfigReader::ReadViiperConfig();
+
+    std::string address;
+    int port = 0;
+    if (viiper_info.first.empty()) {
+        std::cout << "Could not load host and port from config file\n";
+        address = "127.0.0.1";
+        port = 3242;
+    } else {
+        address = viiper_info.first;
+        port = viiper_info.second;
+    }
+
+    std::cout << "Attempting to connect to VIIPER server at " << address << ":" << port << "\n";
+
+    if (!ViiperConnection::Init(address, port)) {
+        return 1;
+    }
 
     SDL_Event event;
 
