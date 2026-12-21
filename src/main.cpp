@@ -73,7 +73,9 @@ int main(int /*unused*/, char** /*unused*/) {
 
     std::cout << "Attempting to connect to VIIPER server at " << address << ":" << port << "\n";
 
-    ViiperConnection::Init(address, port);
+    if (!ViiperConnection::Init(address, port)) {
+        return 1;
+    }
 
     SDL_Event event;
 
