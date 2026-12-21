@@ -78,9 +78,9 @@ jobs:
       - name: Run clang-tidy
         if: inputs.run_clang_tidy
         run: |
-          clang-tidy -p build \
-            --header-filter='^.*[/\\]src[/\\].*$' \
-            src/*.cpp
+          printf '%s\0' src/*.cpp | xargs -0 -n 1 -P "$(nproc)" \
+            clang-tidy -p build \
+            --header-filter='^.*[/\\]src[/\\].*$'
 
       - name: Package portable ZIP and SHA-256 checksum
         env:
