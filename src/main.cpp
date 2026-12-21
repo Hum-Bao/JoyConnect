@@ -1,9 +1,7 @@
 #include <SDL3/SDL_gamepad.h>
 #include <SDL3/SDL_init.h>
-#include <chrono>
 #include <iostream>
 #include <thread>
-#include <vector>
 #include "CommandListener.h"
 #include "ConfigReader.h"
 #include "JoyConManager.h"
@@ -20,18 +18,10 @@
 #include "VirtualController.h"
 
 int main(int /*unused*/, char** /*unused*/) {
-    /*
-    const auto bytes = viiper::dualshock4::Input{}.to_bytes();
-    std::cout << bytes.size() << '\n';
-    return bytes.size() == 31 ? 0 : 1;
-    */
-
     std::cout << "Hello, from JoyConnect!\n";
     SDL_SetHint(SDL_HINT_JOYSTICK_HIDAPI_COMBINE_JOY_CONS, "0");
     SDL_SetHint(SDL_HINT_JOYSTICK_HIDAPI_VERTICAL_JOY_CONS, "1");
     SDL_Init(SDL_INIT_GAMEPAD);
-
-    //JoyConFactory::InitFactory();
 
     const Uint32 command_event = SDL_RegisterEvents(1);
     if (command_event == 0) {
@@ -53,9 +43,6 @@ int main(int /*unused*/, char** /*unused*/) {
     }
 
     VirtualController::SetEventCodes(output_event, rumble_event);
-
-    //VIIPERServer::InitServer("127.0.0.1:3245");
-    //DS4DeviceState state{};
 
     ConfigReader::Init();
     std::pair<std::string, int> viiper_info = ConfigReader::ReadViiperConfig();
@@ -90,7 +77,6 @@ int main(int /*unused*/, char** /*unused*/) {
             std::unique_ptr<CommandListener::Command> command{
                 static_cast<CommandListener::Command*>(event.user.data1)};
             CommandListener::HandleCommand(*command);
-            // CommandListener::ListPlayers();
             continue;
         }
 

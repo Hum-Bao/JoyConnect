@@ -14,7 +14,7 @@ class CommandListener {
                 int second_player = 0;
         };
 
-        static void Listen(Uint32 list_event);
+        static void Listen(Uint32 command_event);
         static void ListPlayers();
         static void HandleCommand(const Command& command);
 

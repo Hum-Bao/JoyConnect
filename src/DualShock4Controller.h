@@ -13,7 +13,7 @@ class DualShock4Controller : public VirtualController {
     private:
         static std::int8_t ScaleInt16ToInt8(std::int16_t val);
         static std::int16_t EncodeGyro(float radians_per_sec);
-        static std::int16_t EncodeAccel(float meters_per_second_squared);
+        static std::int16_t EncodeAccel(float meters_per_sec_squared);
 
     protected:
         void OutputCallback(const std::uint8_t* data, std::size_t size) const override;
