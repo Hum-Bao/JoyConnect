@@ -7,12 +7,10 @@
 #include "DualShock4Controller.h"
 #include "Xbox360Controller.h"
 
-
 ViiperConnection::~ViiperConnection() {
     client_->busdeviceremove(device_info_.busid, device_info_.devid);
 }
 
-// ViiperConnection.cpp
 bool ViiperConnection::Init(const std::string& address, int port) {
     client_.emplace(address, port);
 
