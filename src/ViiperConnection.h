@@ -6,7 +6,6 @@
 #include <viiper/client.hpp>
 #include "VirtualController.h"
 
-
 class ViiperConnection {
     public:
         //static ViiperConnection(std::string host, std::uint16_t port);

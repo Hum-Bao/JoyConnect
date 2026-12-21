@@ -18,7 +18,6 @@
 #include "ViiperConnection.h"
 #include "VirtualController.h"
 
-
 int main(int /*unused*/, char** /*unused*/) {
     std::cout << "Hello, from JoyConnect!\n";
     SDL_SetHint(SDL_HINT_JOYSTICK_HIDAPI_COMBINE_JOY_CONS, "0");
