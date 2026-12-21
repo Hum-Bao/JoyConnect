@@ -131,7 +131,11 @@ if(MINGW)
     )
 endif()
 
-install(FILES "${CMAKE_SOURCE_DIR}/README.md" DESTINATION .)
+install(FILES 
+    "${CMAKE_SOURCE_DIR}/README.md" 
+    "${CMAKE_SOURCE_DIR}/config.json" 
+    DESTINATION .
+)
 
 set(CPACK_GENERATOR "ZIP")
 set(CPACK_INCLUDE_TOPLEVEL_DIRECTORY ON)
