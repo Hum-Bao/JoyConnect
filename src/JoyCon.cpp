@@ -7,8 +7,7 @@ JoyCon::JoyCon(SDL_JoystickID instance_id)
     : instance_id_(instance_id),
       gamepad_id_(SDL_OpenGamepad(instance_id), &SDL_CloseGamepad),
       is_right_(SDL_GetGamepadType(gamepad_id_.get()) ==
-                SDL_GAMEPAD_TYPE_NINTENDO_SWITCH_JOYCON_RIGHT),
-      state_() {
+                SDL_GAMEPAD_TYPE_NINTENDO_SWITCH_JOYCON_RIGHT) {
     std::cout << "Created JoyCon with name: " << SDL_GetJoystickNameForID(instance_id) << "\n";
 }
 

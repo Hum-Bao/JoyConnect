@@ -23,10 +23,10 @@ class JoyConState {
         [[nodiscard]] bool HasCompleteMotionSample() const;
 
     private:
-        std::array<bool, BUTTON_COUNT> buttons_;
-        std::array<int16_t, SDL_GAMEPAD_AXIS_COUNT> axis_;
-        std::array<float, 3> gyro_;
-        std::array<float, 3> accel_;
+        std::array<bool, BUTTON_COUNT> buttons_{};
+        std::array<int16_t, SDL_GAMEPAD_AXIS_COUNT> axis_{};
+        std::array<float, 3> gyro_{};
+        std::array<float, 3> accel_{};
         std::optional<uint64_t> gyro_timestamp_;
         std::optional<uint64_t> accel_timestamp_;
 };
