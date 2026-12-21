@@ -1,5 +1,6 @@
 #include <SDL3/SDL_gamepad.h>
 #include <SDL3/SDL_init.h>
+#include <cstdint>
 #include <iostream>
 #include <thread>
 #include "CommandListener.h"
@@ -45,22 +46,24 @@ int main(int /*unused*/, char** /*unused*/) {
     VirtualController::SetEventCodes(output_event, rumble_event);
 
     ConfigReader::Init();
-    std::pair<std::string, int> viiper_info = ConfigReader::ReadViiperConfig();
+    ConfigReader::ViiperConfig viiper_info = ConfigReader::ReadViiperConfig();
 
     std::string address;
-    int port = 0;
-    if (viiper_info.first.empty()) {
+    std::uint16_t port = 0;
+    std::string password;
+    if (viiper_info.host.empty()) {
         std::cout << "Could not load host and port from config file\n";
         address = "127.0.0.1";
         port = 3242;
     } else {
-        address = viiper_info.first;
-        port = viiper_info.second;
+        address = viiper_info.host;
+        port = viiper_info.port;
+        password = viiper_info.password;
     }
 
     std::cout << "Attempting to connect to VIIPER server at " << address << ":" << port << "\n";
 
-    if (!ViiperConnection::Init(address, port)) {
+    if (!ViiperConnection::Init(address, port, password)) {
         return 1;
     }
 
