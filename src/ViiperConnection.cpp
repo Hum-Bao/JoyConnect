@@ -1,5 +1,6 @@
 #include "ViiperConnection.h"
 #include <SDL3/SDL_events.h>
+#include <cstdint>
 #include <iostream>
 #include <viiper/client.hpp>
 #include <viiper/devices/dualshock4.hpp>
@@ -7,12 +8,14 @@
 #include "DualShock4Controller.h"
 #include "Xbox360Controller.h"
 
+
 ViiperConnection::~ViiperConnection() {
     client_->busdeviceremove(device_info_.busid, device_info_.devid);
 }
 
-bool ViiperConnection::Init(const std::string& address, int port) {
-    client_.emplace(address, port);
+bool ViiperConnection::Init(const std::string& address, std::uint16_t port,
+                            const std::string& password) {
+    client_.emplace(address, port, password);
 
     while (true) {
         auto bus_list = client_->buslist();
