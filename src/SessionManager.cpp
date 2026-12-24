@@ -160,7 +160,6 @@ bool SessionManager::JoinControllers(int first_player, int second_player) {
     }
 
     first_session->RefreshState();
-    first_session->SendInput();
     return true;
 }
 
@@ -198,7 +197,6 @@ bool SessionManager::SplitController(int first_player) {
         return false;
     }
     first_session->RefreshState();
-    first_session->SendInput();
 
     return true;
 }
