@@ -1,6 +1,9 @@
 #include "SessionManager.h"
+#include <array>
+#include <cstdint>
 #include <iostream>
 #include <optional>
+#include <string>
 #include <utility>
 #include "PlayerSession.h"
 #include "SDL3/SDL_joystick.h"
@@ -98,13 +101,14 @@ SessionManager::GetPlayers() {
 }
 
 bool SessionManager::JoinControllers(int first_player, int second_player) {
-    first_player--;
-    second_player--;
-    if (first_player >= MAX_PLAYERS || first_player < 0 || second_player >= MAX_PLAYERS ||
-        second_player < 0) {
+    if (first_player > MAX_PLAYERS || first_player < 1 || second_player > MAX_PLAYERS ||
+        second_player < 1) {
         std::cerr << "Invalid player indices\n";
         return false;
     }
+
+    first_player--;
+    second_player--;
 
     std::optional<PlayerSession>& first_session = player_arr_[first_player];
     std::optional<PlayerSession>& second_session = player_arr_[second_player];
@@ -164,12 +168,11 @@ bool SessionManager::JoinControllers(int first_player, int second_player) {
 }
 
 bool SessionManager::SplitController(int first_player) {
-    first_player--;
-
-    if (first_player >= MAX_PLAYERS || first_player < 0) {
+    if (first_player > MAX_PLAYERS || first_player < 1) {
         std::cerr << "Invalid player indices\n";
         return false;
     }
+    first_player--;
 
     std::optional<PlayerSession>& first_session = player_arr_[first_player];
 
@@ -218,9 +221,12 @@ bool SessionManager::RotateHelper(int first_index, int last_index) {
 }
 
 bool SessionManager::RotateController(int first_player) {
-    first_player--;
-    if (first_player == MAX_PLAYERS) {
+    if (first_player == MAX_PLAYERS + 1) {
         return RotateHelper(0, MAX_PLAYERS);
     }
-    return RotateHelper(first_player, first_player + 1);
+    if (first_player < 1 || first_player > MAX_PLAYERS) {
+        std::cerr << "Invalid player index\n";
+        return false;
+    }
+    return RotateHelper(first_player - 1, first_player);
 }

@@ -1,17 +1,40 @@
 #include "CommandListener.h"
-
 #include <SDL3/SDL_events.h>
 #include <algorithm>
 #include <cctype>
+#include <charconv>
+#include <cstdint>
 #include <iostream>
+#include <memory>
 #include <ranges>
 #include <string>
+#include <string_view>
+#include <system_error>
+#include <vector>
+#include "SDL3/SDL_error.h"
 #include "SessionManager.h"
 
-void CommandListener::Listen(Uint32 command_event) {
+bool CommandListener::ParseInt(std::string_view token, int& out) {
+    const char* end = token.data() + token.size();
+    auto [ptr, ec] = std::from_chars(token.data(), end, out);
+    if (ec == std::errc::invalid_argument) {
+        std::cout << "Not a valid number.\n";
+        return false;
+    }
+    if (ec == std::errc::result_out_of_range) {
+        std::cout << "Number out of range for int.\n";
+        return false;
+    }
+    if (ec != std::errc() || ptr != end) {
+        std::cout << "Trailing characters found.\n";
+        return false;
+    }
+    return true;
+}
+
+void CommandListener::Listen(uint32_t command_event) {
     std::string command;
     const char delimiter = ' ';
-    //std::queue<CommandListener::Command> command_queue;
 
     while (std::getline(std::cin, command)) {
         auto split_view =
@@ -20,9 +43,14 @@ void CommandListener::Listen(Uint32 command_event) {
             });
         std::vector<std::string_view> split_command(split_view.begin(), split_view.end());
 
+        if (split_command.empty() || split_command[0].empty()) {
+            continue;
+        }
+
         std::string command_type(split_command[0].size(), '\0');
         std::ranges::transform(split_command[0], command_type.begin(),
                                [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
+
         if (command_type == "list") {
             CommandListener::Command command{.type = CommandListener::CommandType::List};
             PushCommand(command_event, command);
@@ -35,19 +63,11 @@ void CommandListener::Listen(Uint32 command_event) {
                 continue;
             }
             int player_1 = 0;
-            auto [ptr, ec] =
-                std::from_chars(split_command[1].data(),
-                                split_command[1].data() + split_command[1].size(), player_1);
 
-            if (ec == std::errc() && ptr == split_command[1].data() + split_command[1].size()) {
-                std::cout << "Parsed: " << player_1 << '\n';
-            } else if (ec == std::errc::invalid_argument) {
-                std::cout << "Not a valid number.\n";
-            } else if (ec == std::errc::result_out_of_range) {
-                std::cout << "Number out of range for int.\n";
-            } else {
-                std::cout << "Trailing characters found.\n";
+            if (!ParseInt(split_command[1], player_1)) {
+                continue;
             }
+
             CommandListener::Command command{
                 .type = CommandListener::CommandType::Split,
                 .first_player = player_1,
@@ -63,25 +83,14 @@ void CommandListener::Listen(Uint32 command_event) {
             }
             int player_1 = 0;
             int player_2 = 0;
-            auto [ptr, ec] =
-                std::from_chars(split_command[1].data(),
-                                split_command[1].data() + split_command[1].size(), player_1);
-            auto [ptr2, ec2] =
-                std::from_chars(split_command[2].data(),
-                                split_command[2].data() + split_command[2].size(), player_2);
-
-            if ((ec == std::errc() && ec2 == std::errc()) &&
-                (ptr == split_command[1].data() + split_command[1].size() &&
-                 ptr2 == split_command[2].data() + split_command[2].size())) {
-                std::cout << "Parsed: " << player_1 << " " << player_2 << '\n';
-            } else if (ec == std::errc::invalid_argument || ec2 == std::errc::invalid_argument) {
-                std::cout << "Not a valid number.\n";
-            } else if (ec == std::errc::result_out_of_range ||
-                       ec2 == std::errc::result_out_of_range) {
-                std::cout << "Number out of range for int.\n";
-            } else {
-                std::cout << "Trailing characters found.\n";
+            if (!ParseInt(split_command[1], player_1)) {
+                continue;
             }
+
+            if (!ParseInt(split_command[2], player_2)) {
+                continue;
+            }
+
             CommandListener::Command command{
                 .type = CommandListener::CommandType::Join,
                 .first_player = player_1,
@@ -100,17 +109,8 @@ void CommandListener::Listen(Uint32 command_event) {
             if (split_command[1] == "all") {
                 player_1 = SessionManager::MAX_PLAYERS + 1;
             } else {
-                auto [ptr, ec] =
-                    std::from_chars(split_command[1].data(),
-                                    split_command[1].data() + split_command[1].size(), player_1);
-                if (ec == std::errc() && ptr == split_command[1].data() + split_command[1].size()) {
-                    std::cout << "Parsed: " << player_1 << '\n';
-                } else if (ec == std::errc::invalid_argument) {
-                    std::cout << "Not a valid number.\n";
-                } else if (ec == std::errc::result_out_of_range) {
-                    std::cout << "Number out of range for int.\n";
-                } else {
-                    std::cout << "Trailing characters found.\n";
+                if (!ParseInt(split_command[1], player_1)) {
+                    continue;
                 }
             }
 
@@ -129,6 +129,7 @@ void CommandListener::Listen(Uint32 command_event) {
             }
             return;
         }
+        std::cout << "Unknown command: " << command_type << "\n";
     }
 }
 
@@ -150,7 +151,7 @@ void CommandListener::ListPlayers() {
     }
 }
 
-bool CommandListener::PushCommand(Uint32 command_event, Command command) {
+bool CommandListener::PushCommand(uint32_t command_event, Command command) {
     auto payload = std::make_unique<Command>(command);
 
     SDL_Event event{};
