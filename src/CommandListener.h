@@ -1,8 +1,8 @@
 #ifndef COMMANDLISTENER_H
 #define COMMANDLISTENER_H
 
-#include <SDL3/SDL_stdinc.h>
 #include <cstdint>
+#include <string_view>
 
 class CommandListener {
     public:
@@ -14,11 +14,12 @@ class CommandListener {
                 int second_player = 0;
         };
 
-        static void Listen(Uint32 command_event);
+        static void Listen(uint32_t command_event);
         static void ListPlayers();
         static void HandleCommand(const Command& command);
 
     private:
-        static bool PushCommand(Uint32 command_event, Command command);
+        static bool PushCommand(uint32_t command_event, Command command);
+        static bool ParseInt(std::string_view token, int& out);
 };
 #endif
