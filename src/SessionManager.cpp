@@ -211,6 +211,7 @@ bool SessionManager::RotateHelper(int first_index, int last_index) {
                 continue;
             }
             session->RotateOrientation();
+            session->RefreshState();
         }
     }
     return true;
@@ -219,7 +220,7 @@ bool SessionManager::RotateHelper(int first_index, int last_index) {
 bool SessionManager::RotateController(int first_player) {
     first_player--;
     if (first_player == MAX_PLAYERS) {
-        return RotateHelper(0, MAX_PLAYERS - 1);
+        return RotateHelper(0, MAX_PLAYERS);
     }
     return RotateHelper(first_player, first_player + 1);
 }
