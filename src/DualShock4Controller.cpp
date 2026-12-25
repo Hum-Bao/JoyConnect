@@ -1,10 +1,21 @@
 #include "DualShock4Controller.h"
+#include <algorithm>
+#include <cmath>
+#include <cstddef>
+#include <cstdint>
+#include <memory>
+#include <span>
+#include <string>
+#include <utility>
+#include <viiper/device.hpp>
 #include <viiper/devices/dualshock4.hpp>
 #include "PlayerState.h"
+#include "VirtualController.h"
 
 DualShock4Controller::DualShock4Controller(std::string type,
-                                           std::unique_ptr<viiper::ViiperDevice> stream)
-    : VirtualController(std::move(type), std::move(stream)) {}
+                                           std::unique_ptr<viiper::ViiperDevice> stream,
+                                           std::size_t output_packet_size)
+    : VirtualController(std::move(type), std::move(stream), output_packet_size) {}
 
 DualShock4Controller::~DualShock4Controller() {
     stream_->stop();
@@ -125,8 +136,8 @@ void DualShock4Controller::Send(const PlayerState& state) const {
     stream_->send(input);
 }
 
-void DualShock4Controller::OutputCallback(const std::uint8_t* data, std::size_t size) const {
-    auto output = viiper::dualshock4::Output::from_bytes(data, size);
+void DualShock4Controller::HandleOutputReport(std::span<const std::uint8_t> report) const {
+    auto output = viiper::dualshock4::Output::from_bytes(report.data(), report.size());
 
     if (output.is_error()) {
         return;
