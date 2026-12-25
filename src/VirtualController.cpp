@@ -1,12 +1,48 @@
 #include "VirtualController.h"
+#include <cstddef>
+#include <cstdint>
+#include <functional>
 #include <iostream>
+#include <memory>
+#include <span>
+#include <string>
+#include <utility>
+#include <viiper/device.hpp>
+#include "SDL3/SDL_error.h"
 #include "SDL3/SDL_events.h"
 
-VirtualController::VirtualController(std::string type, std::unique_ptr<viiper::ViiperDevice> stream)
-    : type_(std::move(type)), stream_(std::move(stream)) {}
+VirtualController::VirtualController(std::string type, std::unique_ptr<viiper::ViiperDevice> stream,
+                                     std::size_t output_packet_size)
+    : type_(std::move(type)), stream_(std::move(stream)), output_packet_size_(output_packet_size) {}
 
-void VirtualController::ListenForOutput(std::size_t output_packet_size) {
-    stream_->on_output(output_packet_size,
+void VirtualController::OutputCallback(const std::uint8_t* data, std::size_t size) {
+    if (data == nullptr || size == 0 || output_packet_size_ == 0) {
+        return;
+    }
+
+    buffer_.insert(buffer_.end(), data, data + size);
+
+    std::size_t offset = 0;
+    while (buffer_.size() - offset >= output_packet_size_) {
+        HandleOutputReport(std::span{buffer_.data() + offset, output_packet_size_});
+        offset += output_packet_size_;
+    }
+
+    if (offset > 0) {
+        buffer_.erase(buffer_.begin(), buffer_.begin() + static_cast<std::ptrdiff_t>(offset));
+    }
+}
+
+void VirtualController::ListenForOutput() {
+    if (output_packet_size_ == 0) {
+        std::cerr << "Invalid packet size of 0 set for controller\n";
+        return;
+    }
+
+    buffer_.clear();
+    buffer_.reserve(output_packet_size_ * 2);
+
+    stream_->on_output(output_packet_size_,
                        std::bind_front(&VirtualController::OutputCallback, this));
 }
 
