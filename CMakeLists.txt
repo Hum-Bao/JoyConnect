@@ -71,8 +71,7 @@ endif()
 set(THREADS_PREFER_PTHREAD_FLAG ON)
 find_package(Threads REQUIRED)
 
-add_executable(${PROJECT_NAME}
-    src/main.cpp
+add_library(JoyConnectCore STATIC
     src/JoyCon.cpp
     src/JoyConState.cpp
     src/JoyConManager.cpp
@@ -86,10 +85,14 @@ add_executable(${PROJECT_NAME}
     src/CommandListener.cpp
     src/ConfigReader.cpp
 )
-target_link_libraries(${PROJECT_NAME} PRIVATE SDL3::SDL3 Threads::Threads VIIPER::Client)
+target_include_directories(JoyConnectCore PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/src")
+target_link_libraries(JoyConnectCore PUBLIC SDL3::SDL3 Threads::Threads VIIPER::Client)
 
-# Local dev convenience: copy libcrypto next to JoyConnect.exe so run.bat works
-# without running `cmake --install` or adding WinLibs opt/bin to PATH.
+add_executable(${PROJECT_NAME}
+    src/main.cpp
+)
+target_link_libraries(${PROJECT_NAME} PRIVATE JoyConnectCore)
+
 if(MINGW AND OPENSSL_CRYPTO_LIBRARY MATCHES "\\.dll\\.a$")
     get_filename_component(crypto_lib_dir "${OPENSSL_CRYPTO_LIBRARY}" DIRECTORY)
     string(REGEX MATCH "^[0-9]+" JOYCONNECT_OPENSSL_MAJOR "${OPENSSL_VERSION}")
