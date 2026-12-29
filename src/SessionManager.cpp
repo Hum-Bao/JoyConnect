@@ -129,6 +129,12 @@ bool SessionManager::JoinControllers(int first_player, int second_player) {
         return false;
     }
 
+    if (second_controllers.first != std::nullopt && second_controllers.second != std::nullopt) {
+        std::cerr << "Player: " << second_player
+                  << " has both Joy-Cons attached. Split them first before joining\n";
+        return false;
+    }
+
     if (first_controllers.first != std::nullopt) {
         if (second_controllers.second == std::nullopt) {
             std::cerr << "Cannot find a matching right Joy-Con to join\n";
